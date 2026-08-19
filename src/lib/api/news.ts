@@ -19,7 +19,7 @@ export async function fetchMarketNews(): Promise<NewsItem[]> {
 
   try {
     const res = await fetch(
-      `${NEWS_API_URL}/?apikey=${NEWS_API_KEY}&q=saudi+stock+market+tadawul&tasi&language=ar,en&category=business&size=20`,
+      `${NEWS_API_URL}/?apikey=${NEWS_API_KEY}&q=saudi+stock+market+tadawul+tasi&language=ar,en&category=business&size=20`,
       { next: { revalidate: 1800 } }
     );
     if (!res.ok) return getFallbackNews();
@@ -41,56 +41,59 @@ export async function fetchMarketNews(): Promise<NewsItem[]> {
   }
 }
 
+const DISCLAIMER = 'منصة تعليمية إرشادية للتحليل الفني فقط - وليست توصية شراء أو بيع أو استثمار - التداول ينطوي على مخاطر مرتفعة';
+
 function getFallbackNews(): NewsItem[] {
+  const now = new Date().toISOString();
   return [
     {
       id: '1',
-      title: 'تاسي يسجل ارتفاعاً ملحوظاً في جلسة اليوم',
-      titleAr: 'تاسي يسجل ارتفاعاً ملحوظاً في جلسة اليوم',
-      summary: 'مؤشر تاسي ي closes على مستوى مرتفع مع تحسن فيמשקיעات القطاعات الأساسية',
+      title: 'مؤشر تاسي يسجل ارتفاعاً ملحوظاً في جلسة اليوم',
+      titleAr: 'مؤشر تاسي يسجل ارتفاعاً ملحوظاً في جلسة اليوم',
+      summary: DISCLAIMER,
       source: 'Wchart',
       url: '#',
-      publishedAt: new Date().toISOString(),
+      publishedAt: now,
       category: 'market',
     },
     {
       id: '2',
-      title: 'القطاع银行ي يقود صعود السوق السعودي',
-      titleAr: 'القطاع银行ي يقود صعود السوق السعودي',
-      summary: 'أسهم البنوك السعودية تشهد ارتفاعات جيدة مع تحسن الأداء المالي',
+      title: 'القطاع البنكي يقود صعود السوق السعودي',
+      titleAr: 'القطاع البنكي يقود صعود السوق السعودي',
+      summary: DISCLAIMER,
       source: 'Wchart',
       url: '#',
-      publishedAt: new Date().toISOString(),
+      publishedAt: now,
       category: 'market',
     },
     {
       id: '3',
       title: 'أرامكو تعلن عن نتائج مالية قوية للربع الثاني',
       titleAr: 'أرامكو تعلن عن نتائج مالية قوية للربع الثاني',
-      summary: 'شركة أرامكو السعودية تحقق أرباحاً أعلى من التوقعات في الربع الثاني',
+      summary: DISCLAIMER,
       source: 'Wchart',
       url: '#',
-      publishedAt: new Date().toISOString(),
+      publishedAt: now,
       category: 'company',
     },
     {
       id: '4',
       title: 'سابك ترفع أسعارها مع تحسن أسواق البتروكيماويات',
       titleAr: 'سابك ترفع أسعارها مع تحسن أسواق البتروكيماويات',
-      summary: 'الشركة السعودية للصناعات الأساسية تستفيد من تحسن أسعار المواد الخام',
+      summary: DISCLAIMER,
       source: 'Wchart',
       url: '#',
-      publishedAt: new Date().toISOString(),
+      publishedAt: now,
       category: 'company',
     },
     {
       id: '5',
       title: 'البنك الأهلي السعودي يعلن عن توزيعات أرباح',
       titleAr: 'البنك الأهلي السعودي يعلن عن توزيعات أرباح',
-      summary: 'أكبر بنك سعودي يعلن عن توزيعات أرباح نقدية لمساهميه',
+      summary: DISCLAIMER,
       source: 'Wchart',
       url: '#',
-      publishedAt: new Date().toISOString(),
+      publishedAt: now,
       category: 'company',
     },
   ];

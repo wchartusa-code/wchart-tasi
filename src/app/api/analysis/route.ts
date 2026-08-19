@@ -12,24 +12,33 @@ export async function GET(request: NextRequest) {
     if (!company) {
       return NextResponse.json({ error: 'Company not found' }, { status: 404 });
     }
-    const history = await getHistoricalData(symbol);
-    if (!history.length) {
-      return NextResponse.json({ error: 'No data available' }, { status: 404 });
+    try {
+      const history = await getHistoricalData(symbol);
+      if (!history.length) {
+        return NextResponse.json({ error: 'No data available' }, { status: 404 });
+      }
+      const result = generateSignal(company, history);
+      return NextResponse.json({ data: result });
+    } catch {
+      return NextResponse.json({ error: 'Failed to fetch data' }, { status: 502 });
     }
-    const result = generateSignal(company, history);
-    return NextResponse.json({ data: result });
   }
 
   const companies = getTASICompanies().slice(0, 30);
-  const results = [];
 
-  for (const company of companies) {
-    const history = await getHistoricalData(company.symbol);
-    if (history.length >= 30) {
-      const result = generateSignal(company, history);
-      if (result) results.push(result);
-    }
-  }
+  const results = await Promise.all(
+    companies.map(async (company) => {
+      try {
+        const history = await getHistoricalData(company.symbol);
+        if (history.length >= 30) {
+          return generateSignal(company, history);
+        }
+        return null;
+      } catch {
+        return null;
+      }
+    })
+  );
 
-  return NextResponse.json({ data: results });
+  return NextResponse.json({ data: results.filter(Boolean) });
 }

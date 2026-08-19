@@ -26,8 +26,8 @@ function StockChartInner() {
   const bbLowerSeriesRef = useRef<ISeriesApi<'Line'> | null>(null);
 
   const { selectedSymbol } = useChartStore();
-  const { data: historyData } = useStockHistory(selectedSymbol);
-  const { data: quoteData } = useStockQuote(selectedSymbol);
+  const { data: historyData, isLoading: historyLoading, error: historyError } = useStockHistory(selectedSymbol);
+  const { data: quoteData, isLoading: quoteLoading } = useStockQuote(selectedSymbol);
 
   const quote = quoteData?.data;
   const history = useMemo(() => historyData?.data ?? [], [historyData?.data]);
@@ -127,10 +127,10 @@ function StockChartInner() {
     const bbUpperData: LineData[] = [];
     const bbLowerData: LineData[] = [];
     history.forEach((d, i) => {
-      if (indicators.bbUpper[i]) {
+      if (indicators.bbUpper[i] != null) {
         bbUpperData.push({ time: d.time, value: indicators.bbUpper[i] });
       }
-      if (indicators.bbLower[i]) {
+      if (indicators.bbLower[i] != null) {
         bbLowerData.push({ time: d.time, value: indicators.bbLower[i] });
       }
     });
@@ -147,7 +147,9 @@ function StockChartInner() {
         <div className="flex items-center gap-3">
           <span className="text-lg font-bold text-gray-900">{quote?.nameAr || selectedSymbol}</span>
           <span className="text-sm text-gray-500">{selectedSymbol}</span>
-          {quote && (
+          {quoteLoading ? (
+            <span className="text-sm text-gray-400">جاري التحميل...</span>
+          ) : quote && (
             <>
               <span className="text-lg font-bold">{formatPrice(quote.price)}</span>
               <span className={`text-sm ${quote.change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
@@ -157,7 +159,23 @@ function StockChartInner() {
           )}
         </div>
       </div>
-      <div ref={chartContainerRef} className="flex-1 min-h-[500px]" />
+      {historyLoading ? (
+        <div className="flex-1 min-h-[500px] flex items-center justify-center bg-gray-50">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+            <p className="text-sm text-gray-500">جاري تحميل الرسم البياني...</p>
+          </div>
+        </div>
+      ) : historyError ? (
+        <div className="flex-1 min-h-[500px] flex items-center justify-center bg-gray-50">
+          <div className="text-center">
+            <p className="text-sm text-red-500">خطأ في تحميل البيانات</p>
+            <p className="text-xs text-gray-400 mt-1">تحقق من اتصالك بالإنترنت</p>
+          </div>
+        </div>
+      ) : (
+        <div ref={chartContainerRef} className="flex-1 min-h-[500px]" />
+      )}
     </div>
   );
 }

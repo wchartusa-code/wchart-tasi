@@ -37,23 +37,23 @@ export default function StockTable({ stocks }: { stocks: StockRow[] }) {
   if (!stocks.length) {
     return (
       <div className="p-8 text-center text-gray-500" dir="rtl">
-        جاري تحميل البيانات...
+        لا توجد بيانات متاحة
       </div>
     );
   }
 
   return (
     <div className="overflow-x-auto" dir="rtl">
-      <table className="w-full text-sm">
+      <table className="w-full text-sm" aria-label="جدول إشارات التحليل الفني">
         <thead>
           <tr className="bg-gray-50 border-b border-gray-200">
-            <th className="px-3 py-2 text-right font-medium text-gray-600">الإشارة</th>
-            <th className="px-3 py-2 text-right font-medium text-gray-600">التنبيه</th>
-            <th className="px-3 py-2 text-right font-medium text-gray-600">التغير %</th>
-            <th className="px-3 py-2 text-right font-medium text-gray-600">السعر</th>
-            <th className="px-3 py-2 text-right font-medium text-gray-600">الحجم</th>
-            <th className="px-3 py-2 text-right font-medium text-gray-600">القطاع</th>
-            <th className="px-3 py-2 text-right font-medium text-gray-600">الشركة</th>
+            <th scope="col" className="px-3 py-2 text-right font-medium text-gray-600">الإشارة</th>
+            <th scope="col" className="px-3 py-2 text-right font-medium text-gray-600">التنبيه</th>
+            <th scope="col" className="px-3 py-2 text-right font-medium text-gray-600">التغير %</th>
+            <th scope="col" className="px-3 py-2 text-right font-medium text-gray-600">السعر</th>
+            <th scope="col" className="px-3 py-2 text-right font-medium text-gray-600">الحجم</th>
+            <th scope="col" className="px-3 py-2 text-right font-medium text-gray-600">القطاع</th>
+            <th scope="col" className="px-3 py-2 text-right font-medium text-gray-600">الشركة</th>
           </tr>
         </thead>
         <tbody>
@@ -63,7 +63,11 @@ export default function StockTable({ stocks }: { stocks: StockRow[] }) {
               <tr
                 key={stock.symbol}
                 onClick={() => setSelectedSymbol(stock.symbol)}
-                className="border-b border-gray-100 hover:bg-blue-50 cursor-pointer transition-colors"
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedSymbol(stock.symbol); }}}
+                tabIndex={0}
+                role="button"
+                aria-label={`${stock.nameAr} - ${config.label}`}
+                className="border-b border-gray-100 hover:bg-blue-50 focus:bg-blue-50 focus:outline-2 focus:outline-blue-500 cursor-pointer transition-colors"
               >
                 <td className="px-3 py-2">
                   <span className={cn(

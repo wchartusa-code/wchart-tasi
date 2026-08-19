@@ -4,7 +4,7 @@ import { useMarketNews } from '@/lib/hooks/useMarketSummary';
 import { FiExternalLink } from 'react-icons/fi';
 
 export default function NewsFeed() {
-  const { data } = useMarketNews();
+  const { data, isLoading, error } = useMarketNews();
   const news = data?.data || [];
 
   return (
@@ -13,9 +13,19 @@ export default function NewsFeed() {
         <h3 className="text-lg font-bold text-gray-900">أخبار السوق</h3>
       </div>
       <div className="divide-y divide-gray-100 max-h-96 overflow-y-auto">
-        {news.length === 0 ? (
+        {isLoading ? (
           <div className="p-4 text-center text-gray-500 text-sm">
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto mb-2"></div>
             جاري تحميل الأخبار...
+          </div>
+        ) : error ? (
+          <div className="p-4 text-center text-red-500 text-sm">
+            <p>خطأ في تحميل الأخبار</p>
+            <p className="text-xs text-gray-400 mt-1">تحقق من اتصالك بالإنترنت</p>
+          </div>
+        ) : news.length === 0 ? (
+          <div className="p-4 text-center text-gray-400 text-sm">
+            لا توجد أخبار متاحة
           </div>
         ) : (
           news.map((item) => (
@@ -25,6 +35,7 @@ export default function NewsFeed() {
               target="_blank"
               rel="noopener noreferrer"
               className="block px-4 py-3 hover:bg-gray-50 transition-colors"
+              aria-label={item.title}
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
@@ -38,7 +49,7 @@ export default function NewsFeed() {
                     </span>
                   </div>
                 </div>
-                <FiExternalLink className="text-gray-400 mt-0.5 shrink-0" />
+                <FiExternalLink className="text-gray-400 mt-0.5 shrink-0" aria-hidden="true" />
               </div>
             </a>
           ))

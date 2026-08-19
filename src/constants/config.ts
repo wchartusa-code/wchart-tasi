@@ -7,7 +7,6 @@ export const RSI_PERIOD = 14;
 export const ATR_PERIOD = 14;
 export const BB_PERIOD = 20;
 export const BB_STD_DEV = 2;
-export const VWAP_PERIOD = 20;
 export const VOLUME_AVG_PERIOD = 20;
 
 export const RSI_OVERBOUGHT = 70;
@@ -28,5 +27,3 @@ export const NEWS_API_URL = 'https://newsdata.io/api/1';
 export const NEWS_API_KEY = process.env.NEWSDATA_API_KEY || '';
 
 export const REVALIDATE_INTERVAL = 3600;
-
-export const MARQUEE_SPEED = 30;

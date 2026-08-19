@@ -30,7 +30,7 @@ export async function getQuote(symbol: string): Promise<StockQuote | null> {
     nameAr: String(d.name_ar || d.name || ''),
     price: Number(d.price || d.last || 0),
     change: Number(d.change || 0),
-    changePercent: Number(d.change_percent || d.change_percent || 0),
+    changePercent: Number(d.change_percent || 0),
     open: Number(d.open || 0),
     high: Number(d.high || 0),
     low: Number(d.low || 0),
