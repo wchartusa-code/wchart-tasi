@@ -4,7 +4,7 @@ import { MarketSummary, MarketMover, SectorPerformance } from '@/types/market';
 
 const headers: Record<string, string> = {};
 if (SAHMK_API_KEY) {
-  headers['Authorization'] = `Bearer ${SAHMK_API_KEY}`;
+  headers['X-API-Key'] = SAHMK_API_KEY;
 }
 
 async function fetchSahmk<T>(endpoint: string): Promise<T | null> {
@@ -21,28 +21,27 @@ async function fetchSahmk<T>(endpoint: string): Promise<T | null> {
 }
 
 export async function getQuote(symbol: string): Promise<StockQuote | null> {
-  const data = await fetchSahmk<{ data: Record<string, unknown> }>(`/quote/${symbol}/`);
-  if (!data?.data) {
+  const data = await fetchSahmk<Record<string, unknown>>(`/quote/${symbol}/`);
+  if (!data || !data.symbol) {
     return getFallbackQuote(symbol);
   }
-  const d = data.data;
   return {
-    symbol: String(d.symbol || symbol),
-    name: String(d.name || ''),
-    nameAr: String(d.name_ar || d.name || ''),
-    price: Number(d.price || d.last || 0),
-    change: Number(d.change || 0),
-    changePercent: Number(d.change_percent || 0),
-    open: Number(d.open || 0),
-    high: Number(d.high || 0),
-    low: Number(d.low || 0),
-    close: Number(d.close || d.price || 0),
-    previousClose: Number(d.previous_close || 0),
-    volume: Number(d.volume || 0),
-    value: Number(d.value || 0),
-    trades: Number(d.trades || 0),
-    marketCap: Number(d.market_cap || 0),
-    sector: String(d.sector || ''),
+    symbol: String(data.symbol || symbol),
+    name: String(data.name_en || data.name || ''),
+    nameAr: String(data.name || ''),
+    price: Number(data.price || 0),
+    change: Number(data.change || 0),
+    changePercent: Number(data.change_percent || 0),
+    open: Number(data.open || 0),
+    high: Number(data.high || 0),
+    low: Number(data.low || 0),
+    close: Number(data.close || data.price || 0),
+    previousClose: Number(data.previous_close || 0),
+    volume: Number(data.volume || 0),
+    value: Number(data.value || 0),
+    trades: Number(data.trades || 0),
+    marketCap: Number(data.market_cap || 0),
+    sector: String(data.sector || ''),
   };
 }
 
@@ -76,24 +75,23 @@ function getFallbackQuote(symbol: string): StockQuote {
 }
 
 export async function getMarketSummary(): Promise<MarketSummary | null> {
-  const data = await fetchSahmk<{ data: Record<string, unknown> }>('/market/summary/');
-  if (!data?.data) {
+  const data = await fetchSahmk<Record<string, unknown>>('/market/summary/?index=TASI');
+  if (!data || !data.index_value) {
     return getFallbackMarketSummary();
   }
-  const d = data.data;
   return {
-    index: String(d.index || 'TASI'),
-    value: Number(d.value || d.price || 0),
-    change: Number(d.change || 0),
-    changePercent: Number(d.change_percent || 0),
-    high: Number(d.high || 0),
-    low: Number(d.low || 0),
-    volume: Number(d.volume || 0),
-    valueTraded: Number(d.value_traded || 0),
-    advances: Number(d.advances || 0),
-    declines: Number(d.declines || 0),
-    unchanged: Number(d.unchanged || 0),
-    timestamp: String(d.timestamp || new Date().toISOString()),
+    index: String(data.index || 'TASI'),
+    value: Number(data.index_value || 0),
+    change: Number(data.index_change || 0),
+    changePercent: Number(data.index_change_percent || 0),
+    high: Number(data.high || 0),
+    low: Number(data.low || 0),
+    volume: Number(data.total_volume || 0),
+    valueTraded: Number(data.total_value || 0),
+    advances: Number(data.advancing || 0),
+    declines: Number(data.declining || 0),
+    unchanged: Number(data.unchanged || 0),
+    timestamp: String(data.timestamp || new Date().toISOString()),
   };
 }
 
@@ -115,14 +113,18 @@ function getFallbackMarketSummary(): MarketSummary {
 }
 
 export async function getMovers(type: 'gainers' | 'losers' | 'volume' | 'value', limit = 20): Promise<MarketMover[]> {
-  const data = await fetchSahmk<{ data: Array<Record<string, unknown>> }>(`/market/${type}/`);
-  if (!data?.data) {
+  const data = await fetchSahmk<Record<string, unknown>>(`/market/${type}/?limit=${limit}&index=TASI`);
+  if (!data) {
     return getFallbackMovers(type, limit);
   }
-  return data.data.slice(0, limit).map(d => ({
+  const list = (data[type] || data.stocks || []) as Array<Record<string, unknown>>;
+  if (!Array.isArray(list) || list.length === 0) {
+    return getFallbackMovers(type, limit);
+  }
+  return list.map(d => ({
     symbol: String(d.symbol || ''),
-    name: String(d.name || ''),
-    nameAr: String(d.name_ar || d.name || ''),
+    name: String(d.name_en || d.name || ''),
+    nameAr: String(d.name || ''),
     price: Number(d.price || 0),
     change: Number(d.change || 0),
     changePercent: Number(d.change_percent || 0),
@@ -150,24 +152,26 @@ function getFallbackMovers(type: 'gainers' | 'losers' | 'volume' | 'value', limi
 }
 
 export async function getSectors(): Promise<SectorPerformance[]> {
-  const data = await fetchSahmk<{ data: Array<Record<string, unknown>> }>('/market/sectors/');
-  if (!data?.data) return [];
-  return data.data.map(d => ({
-    name: String(d.name || ''),
-    nameAr: String(d.name_ar || d.name || ''),
-    change: Number(d.change || 0),
+  const data = await fetchSahmk<Record<string, unknown>>('/market/sectors/?index=TASI');
+  if (!data) return [];
+  const sectors = (data.sectors || []) as Array<Record<string, unknown>>;
+  if (!Array.isArray(sectors)) return [];
+  return sectors.map(d => ({
+    name: String(d.sector_name || d.name || ''),
+    nameAr: String(d.sector_name_ar || d.name_ar || ''),
+    change: Number(d.change || d.change_percent || 0),
     changePercent: Number(d.change_percent || 0),
     volume: Number(d.volume || 0),
-    leaders: Array.isArray(d.leaders) ? d.leaders.map(String) : [],
+    leaders: [],
   }));
 }
 
 export async function getHistoricalData(symbol: string): Promise<OHLCV[]> {
-  const data = await fetchSahmk<{ data: Array<Record<string, unknown>> }>(`/historical/${symbol}/?interval=1d`);
-  if (!data?.data || data.data.length === 0) {
+  const data = await fetchSahmk<Record<string, unknown>>(`/historical/${symbol}/?interval=1d`);
+  if (!data || !Array.isArray(data.data) || data.data.length === 0) {
     return getFallbackHistoricalData(symbol);
   }
-  return data.data.map(d => ({
+  return data.data.map((d: Record<string, unknown>) => ({
     time: String(d.date || d.time || ''),
     open: Number(d.open || 0),
     high: Number(d.high || 0),

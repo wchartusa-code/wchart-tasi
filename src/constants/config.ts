@@ -1,4 +1,4 @@
-export const SAHMK_BASE_URL = 'https://app.sahmk.sa/api/v1';
+export const SAHMK_BASE_URL = 'https://api.sahmk.sa/api/v1';
 export const SAHMK_API_KEY = process.env.SAHMK_API_KEY || '';
 
 export const TASI_INDEX_SYMBOL = 'TASI';
