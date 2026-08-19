@@ -1,11 +1,21 @@
 'use client';
 
+import { useState } from 'react';
 import { useMarketNews } from '@/lib/hooks/useMarketSummary';
-import { FiExternalLink } from 'react-icons/fi';
+import { FiExternalLink, FiX } from 'react-icons/fi';
+
+interface NewsDetail {
+  title: string;
+  summary: string;
+  source: string;
+  publishedAt: string;
+  url: string;
+}
 
 export default function NewsFeed() {
   const { data, isLoading, error } = useMarketNews();
   const news = data?.data || [];
+  const [selected, setSelected] = useState<NewsDetail | null>(null);
 
   return (
     <div className="bg-white border border-gray-200 rounded-lg" dir="rtl">
@@ -29,12 +39,16 @@ export default function NewsFeed() {
           </div>
         ) : (
           news.map((item) => (
-            <a
+            <button
               key={item.id}
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block px-4 py-3 hover:bg-gray-50 transition-colors"
+              onClick={() => setSelected({
+                title: item.title,
+                summary: item.summary || 'اضغط لقراءة المزيد',
+                source: item.source,
+                publishedAt: item.publishedAt,
+                url: item.url,
+              })}
+              className="w-full text-right px-4 py-3 hover:bg-gray-50 transition-colors cursor-pointer"
               aria-label={item.title}
             >
               <div className="flex items-start justify-between gap-2">
@@ -51,10 +65,48 @@ export default function NewsFeed() {
                 </div>
                 <FiExternalLink className="text-gray-400 mt-0.5 shrink-0" aria-hidden="true" />
               </div>
-            </a>
+            </button>
           ))
         )}
       </div>
+
+      {selected && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" dir="rtl">
+          <div className="bg-white rounded-lg max-w-lg w-full max-h-[80vh] overflow-y-auto shadow-xl">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
+              <h4 className="text-base font-bold text-gray-900 truncate flex-1">{selected.title}</h4>
+              <button
+                onClick={() => setSelected(null)}
+                className="p-1 hover:bg-gray-100 rounded-full mr-2"
+                aria-label="إغلاق"
+              >
+                <FiX className="w-5 h-5 text-gray-500" />
+              </button>
+            </div>
+            <div className="px-4 py-4">
+              <div className="flex items-center gap-2 text-xs text-gray-500 mb-3">
+                <span>{selected.source}</span>
+                <span>-</span>
+                <span>{new Date(selected.publishedAt).toLocaleDateString('ar-SA')}</span>
+              </div>
+              <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-line">
+                {selected.summary}
+              </p>
+              {selected.url && selected.url !== '#' && (
+                <a
+                  href={selected.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 mt-4 text-sm text-blue-600 hover:text-blue-800"
+                >
+                  <FiExternalLink className="w-4 h-4" />
+                  قراءة الخبر الأصلي
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

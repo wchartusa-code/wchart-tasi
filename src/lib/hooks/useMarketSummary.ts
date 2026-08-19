@@ -16,7 +16,7 @@ export function useMarketMovers() {
 }
 
 export function useMarketNews() {
-  return useSWR<{ data: Array<{ id: string; title: string; source: string; url: string; publishedAt: string }> }>(
+  return useSWR<{ data: Array<{ id: string; title: string; summary: string; source: string; url: string; publishedAt: string }> }>(
     '/api/news',
     fetcher,
     { revalidateOnFocus: false }

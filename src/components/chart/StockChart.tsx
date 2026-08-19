@@ -159,23 +159,25 @@ function StockChartInner() {
           )}
         </div>
       </div>
-      {historyLoading ? (
-        <div className="flex-1 min-h-[500px] flex items-center justify-center bg-gray-50">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
-            <p className="text-sm text-gray-500">جاري تحميل الرسم البياني...</p>
+      <div className="flex-1 min-h-[500px] relative">
+        <div ref={chartContainerRef} className="w-full h-full" />
+        {historyLoading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-white/80 z-10">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+              <p className="text-sm text-gray-500">جاري تحميل الرسم البياني...</p>
+            </div>
           </div>
-        </div>
-      ) : historyError ? (
-        <div className="flex-1 min-h-[500px] flex items-center justify-center bg-gray-50">
-          <div className="text-center">
-            <p className="text-sm text-red-500">خطأ في تحميل البيانات</p>
-            <p className="text-xs text-gray-400 mt-1">تحقق من اتصالك بالإنترنت</p>
+        )}
+        {historyError && (
+          <div className="absolute inset-0 flex items-center justify-center bg-white/80 z-10">
+            <div className="text-center">
+              <p className="text-sm text-red-500">خطأ في تحميل البيانات</p>
+              <p className="text-xs text-gray-400 mt-1">تحقق من اتصالك بالإنترنت</p>
+            </div>
           </div>
-        </div>
-      ) : (
-        <div ref={chartContainerRef} className="flex-1 min-h-[500px]" />
-      )}
+        )}
+      </div>
     </div>
   );
 }
